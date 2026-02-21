@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intake Form | The College Transition Program</title>
+    <meta name="robots" content="noindex, nofollow">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        .form-hero {
+            background: linear-gradient(135deg, var(--clr-primary) 0%, #0F2A4A 100%);
+            padding: 4rem 0 3rem;
+            text-align: center;
+        }
+
+        .form-hero h1 {
+            color: white;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-hero p {
+            color: rgba(255, 255, 255, 0.75);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .form-wrapper {
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 3rem var(--spacing-sm);
+        }
+
+        .form-section {
+            background: var(--clr-surface);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-soft);
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            border-top: 4px solid var(--clr-secondary);
+        }
+
+        .form-section-title {
+            font-family: var(--font-heading);
+            font-size: 1.35rem;
+            color: var(--clr-primary);
+            margin-bottom: 0.3rem;
+        }
+
+        .form-section-sub {
+            font-size: 0.9rem;
+            color: var(--clr-text-muted);
+            margin-bottom: 2rem;
+            padding-bottom: 1.25rem;
+            border-bottom: 1px solid #E8EDF2;
+        }
+
+        .form-group {
+            margin-bottom: 1.75rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: var(--clr-primary);
+            margin-bottom: 0.4rem;
+            font-size: 0.95rem;
+        }
+
+        label .hint {
+            display: block;
+            font-weight: 400;
+            color: var(--clr-text-muted);
+            font-size: 0.85rem;
+            margin-top: 0.15rem;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1.5px solid #DDE3EA;
+            border-radius: 8px;
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            color: var(--clr-text-main);
+            background: #FAFBFC;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            box-sizing: border-box;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--clr-secondary);
+            box-shadow: 0 0 0 3px rgba(200, 164, 64, 0.15);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 110px;
+        }
+
+        .likert-grid {
+            display: grid;
+            gap: 0.75rem;
+        }
+
+        .likert-item {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.85rem 1rem;
+            background: #F8FAFC;
+            border-radius: 8px;
+            border: 1.5px solid #E4EAF0;
+        }
+
+        .likert-item p {
+            font-size: 0.9rem;
+            color: var(--clr-text-main);
+            margin: 0;
+        }
+
+        .likert-options {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .likert-options label {
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: var(--clr-text-muted);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+            cursor: pointer;
+            margin: 0;
+            min-width: 52px;
+            text-align: center;
+        }
+
+        .likert-options input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--clr-secondary);
+        }
+
+        .radio-group,
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .radio-option,
+        .checkbox-option {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.65rem 1rem;
+            border: 1.5px solid #DDE3EA;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .radio-option:hover,
+        .checkbox-option:hover {
+            border-color: var(--clr-secondary);
+            background: #FFFBF0;
+        }
+
+        .radio-option input,
+        .checkbox-option input {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--clr-secondary);
+            flex-shrink: 0;
+        }
+
+        .radio-option label,
+        .checkbox-option label {
+            font-weight: 400;
+            color: var(--clr-text-main);
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .consent-block {
+            background: #F0F4FB;
+            border-radius: 8px;
+            padding: 1.25rem 1.5rem;
+            font-size: 0.88rem;
+            color: var(--clr-text-muted);
+            line-height: 1.7;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid var(--clr-primary);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 1rem;
+            background: var(--clr-secondary);
+            color: var(--clr-primary);
+            border: none;
+            border-radius: 50px;
+            font-family: var(--font-heading);
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .submit-btn:hover {
+            background: #B8943A;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(200, 164, 64, 0.3);
+        }
+
+        .required {
+            color: var(--clr-secondary);
+        }
+
+        @media print {
+
+            .navbar,
+            .form-hero,
+            footer,
+            .no-print {
+                display: none !important;
+            }
+
+            .form-wrapper {
+                padding: 0;
+            }
+
+            .form-section {
+                box-shadow: none;
+                border: 1px solid #ddd;
+                page-break-inside: avoid;
+            }
+
+            body {
+                font-size: 12pt;
+            }
+        }
+
+        #successScreen {
+            display: none;
+            text-align: center;
+            padding: 4rem 2rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        #successScreen .success-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .print-btn {
+            display: inline-block;
+            margin: 0.5rem;
+            padding: 0.75rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            border: 2px solid var(--clr-primary);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .print-btn-primary {
+            background: var(--clr-primary);
+            color: white;
+        }
+
+        .print-btn-primary:hover {
+            background: #0F2A4A;
+        }
+
+        .print-btn-outline {
+            background: transparent;
+            color: var(--clr-primary);
+        }
+
+        .print-btn-outline:hover {
+            background: var(--clr-primary);
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <div class="brand">Jonathan Tragash<span>Coaching</span></div>
+            <button class="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="program.html">The Framework</a></li>
+                <li><a href="about.html">Meet Your Coach</a></li>
+                <li><a href="portal.html" class="btn btn-outline"
+                        style="color: var(--clr-primary); border-color: var(--clr-primary); padding: 0.5rem 1.5rem;">Client
+                        Portal</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="form-hero">
+        <div class="container">
+            <h1>The College Transition Program</h1>
+            <p>Coaching Intake Questionnaire</p>
+            <p style="font-size: 0.9rem; margin-top: 0.75rem; color: rgba(255,255,255,0.6);">Estimated time: 15–20
+                minutes &nbsp;·&nbsp; Your answers are confidential</p>
+        </div>
+    </div>
+
+    <div class="form-wrapper">
+        <!-- Success Screen (shown after submit) -->
+        <div id="successScreen">
+            <div class="success-icon">✅</div>
+            <h2 style="color: var(--clr-primary); margin-bottom: 1rem;">Form Received!</h2>
+            <p style="color: var(--clr-text-muted); margin-bottom: 2rem;">
+                Thank you for completing the intake questionnaire. A copy has been sent to Jonathan's inbox.
+                You're welcome to print a copy for your own records below.
+            </p>
+            <a class="print-btn print-btn-primary" onclick="window.print(); return false;" href="#">🖨️ Print Your
+                Copy</a>
+            <a class="print-btn print-btn-outline" href="portal.html">← Back to Portal</a>
+        </div>
+
+        <form id="intakeForm" action="https://formspree.io/f/xgollgdr" method="POST">
+
+            <!-- Section 1: Student Information -->
+            <div class="form-section">
+                <h2 class="form-section-title">Section 1: About the Student</h2>
+                <p class="form-section-sub">Basic information so we can personalise the programme from day one.</p>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="firstName">First Name <span class="required">*</span></label>
+                        <input type="text" id="firstName" name="firstName" required placeholder="e.g. Alex">
+                    </div>
+                    <div class="form-group">
+                        <label for="lastName">Last Name <span class="required">*</span></label>
+                        <input type="text" id="lastName" name="lastName" required placeholder="e.g. Chen">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="studentEmail">Student Email <span class="required">*</span></label>
+                        <input type="email" id="studentEmail" name="studentEmail" required
+                            placeholder="student@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="studentPhone">Student Phone / WhatsApp</label>
+                        <input type="tel" id="studentPhone" name="studentPhone" placeholder="+1 000 000 0000">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="currentSchool">Current High School / Secondary School <span
+                                class="required">*</span></label>
+                        <input type="text" id="currentSchool" name="currentSchool" required placeholder="School name">
+                    </div>
+                    <div class="form-group">
+                        <label for="graduationYear">Expected Graduation Year <span class="required">*</span></label>
+                        <select id="graduationYear" name="graduationYear" required>
+                            <option value="" disabled selected>Select year</option>
+                            <option>2025</option>
+                            <option>2026</option>
+                            <option>2027</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="destUniversity">Destination University / Programme (if known)
+                        <span class="hint">It's okay if this is still being decided.</span>
+                    </label>
+                    <input type="text" id="destUniversity" name="destUniversity"
+                        placeholder="e.g. University of Toronto — Computer Science">
+                </div>
+
+                <div class="form-group">
+                    <label for="enrollmentDate">Expected Enrolment / Start Date
+                        <span class="hint">When does your first semester begin?</span>
+                    </label>
+                    <input type="text" id="enrollmentDate" name="enrollmentDate" placeholder="e.g. September 2025">
+                </div>
+            </div>
+
+            <!-- Section 2: Parent / Guardian Information -->
+            <div class="form-section">
+                <h2 class="form-section-title">Section 2: Parent / Guardian Information</h2>
+                <p class="form-section-sub">The coaching programme is student-led, but we use a three-way agreement with
+                    parents to ensure everyone is aligned on boundaries and goals.</p>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="parentFirstName">Parent / Guardian First Name <span
+                                class="required">*</span></label>
+                        <input type="text" id="parentFirstName" name="parentFirstName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="parentLastName">Parent / Guardian Last Name <span class="required">*</span></label>
+                        <input type="text" id="parentLastName" name="parentLastName" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="parentEmail">Parent / Guardian Email <span class="required">*</span></label>
+                        <input type="email" id="parentEmail" name="parentEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="parentPhone">Parent / Guardian Phone / WhatsApp <span
+                                class="required">*</span></label>
+                        <input type="tel" id="parentPhone" name="parentPhone" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>How did you hear about The College Transition Program?</label>
+                    <div class="radio-group">
+                        <div class="radio-option"><input type="radio" name="referralSource" id="ref1"
+                                value="referral"><label for="ref1">Word of mouth / referral from someone I know</label>
+                        </div>
+                        <div class="radio-option"><input type="radio" name="referralSource" id="ref2"
+                                value="linkedin"><label for="ref2">LinkedIn</label></div>
+                        <div class="radio-option"><input type="radio" name="referralSource" id="ref3"
+                                value="school"><label for="ref3">School counsellor or teacher recommendation</label>
+                        </div>
+                        <div class="radio-option"><input type="radio" name="referralSource" id="ref4"
+                                value="search"><label for="ref4">Internet search</label></div>
+                        <div class="radio-option"><input type="radio" name="referralSource" id="ref5"
+                                value="other"><label for="ref5">Other</label></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 3: Readiness -->
+            <div class="form-section">
+                <h2 class="form-section-title">Section 3: Readiness &amp; Beliefs</h2>
+                <p class="form-section-sub">These statements help us understand where the student is starting from.
+                    <strong>Students:</strong> please answer these yourself as honestly as you can.
+                </p>
+
+                <div class="form-group">
+                    <div class="likert-grid">
+                        <div class="likert-item">
+                            <p>Now is a good time for me to focus on preparing for university life.</p>
+                            <div class="likert-options">
+                                <label><input type="radio" name="l1" value="5">Strongly Agree</label>
+                                <label><input type="radio" name="l1" value="4">Agree</label>
+                                <label><input type="radio" name="l1" value="3">Neutral</label>
+                                <label><input type="radio" name="l1" value="2">Disagree</label>
+                                <label><input type="radio" name="l1" value="1">Strongly Disagree</label>
+                            </div>
+                        </div>
+                        <div class="likert-item">
+                            <p>I am prepared to dedicate time and energy to building my readiness for this transition.
+                            </p>
+                            <div class="likert-options">
+                                <label><input type="radio" name="l2" value="5">Strongly Agree</label>
+                                <label><input type="radio" name="l2" value="4">Agree</label>
+                                <label><input type="radio" name="l2" value="3">Neutral</label>
+                                <label><input type="radio" name="l2" value="2">Disagree</label>
+                                <label><input type="radio" name="l2" value="1">Strongly Disagree</label>
+                            </div>
+                        </div>
+                        <div class="likert-item">
+                            <p>I believe that working with a coach can genuinely help me thrive in my first year of
+                                university.</p>
+                            <div class="likert-options">
+                                <label><input type="radio" name="l3" value="5">Strongly Agree</label>
+                                <label><input type="radio" name="l3" value="4">Agree</label>
+                                <label><input type="radio" name="l3" value="3">Neutral</label>
+                                <label><input type="radio" name="l3" value="2">Disagree</label>
+                                <label><input type="radio" name="l3" value="1">Strongly Disagree</label>
+                            </div>
+                        </div>
+                        <div class="likert-item">
+                            <p>I have some sense of the challenges I might face when I start university.</p>
+                            <div class="likert-options">
+                                <label><input type="radio" name="l4" value="5">Strongly Agree</label>
+                                <label><input type="radio" name="l4" value="4">Agree</label>
+                                <label><input type="radio" name="l4" value="3">Neutral</label>
+                                <label><input type="radio" name="l4" value="2">Disagree</label>
+                                <label><input type="radio" name="l4" value="1">Strongly Disagree</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 4: Experience & Expectations -->
+            <div class="form-section">
+                <h2 class="form-section-title">Section 4: Experience &amp; Expectations</h2>
+                <p class="form-section-sub">These open-ended questions help us understand what you are bringing into the
+                    programme. There are no right or wrong answers.</p>
+
+                <div class="form-group">
+                    <label for="pastCoaching">Have you worked with a coach, tutor, or mentor before?
+                        <span class="hint">What was that experience like? What worked well — or didn't?</span>
+                    </label>
+                    <textarea id="pastCoaching" name="pastCoaching"
+                        placeholder="Tell us about any past experience with coaching or mentoring…"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="anticipatedChallenges">What aspects of starting university feel most daunting or
+                        uncertain right now?
+                        <span class="hint">Think about academics, social life, independence, identity — anything on your
+                            mind.</span>
+                    </label>
+                    <textarea id="anticipatedChallenges" name="anticipatedChallenges"
+                        placeholder="Be as honest and specific as you can…"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="overcomingObstacles">What do you think might help you work through those challenges?
+                        <span class="hint">What resources, people, or strategies have helped you in the past?</span>
+                    </label>
+                    <textarea id="overcomingObstacles" name="overcomingObstacles"
+                        placeholder="Your ideas — even rough ones — are valuable here…"></textarea>
+                </div>
+            </div>
+
+            <!-- Section 5: Goals & Vision -->
+            <div class="form-section">
+                <h2 class="form-section-title">Section 5: Goals &amp; Vision</h2>
+                <p class="form-section-sub">These questions form the foundation of Session 1. Take your time — your
+                    honesty here shapes the entire programme.</p>
+
+                <div class="form-group">
+                    <label for="focusArea">What is the most important thing you want to get out of this coaching
+                        programme?
+                        <span class="hint">This becomes your personal "Focus Area" for our work together.</span>
+                    </label>
+                    <textarea id="focusArea" name="focusArea"
+                        placeholder="e.g. I want to feel confident walking into a lecture hall and not feel lost…"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="currentSituation">Describe where you are right now, in relation to that Focus Area.
+                        <span class="hint">How are things for you currently? What are you thinking, feeling, and doing?
+                            What's the impact on your daily life?</span>
+                    </label>
+                    <textarea id="currentSituation" name="currentSituation"
+                        placeholder="The current picture, in your own words…"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="idealOutcome">What would success look like for you at the end of this programme?
+                        <span class="hint">Paint a picture of your ideal first semester. What would you be thinking,
+                            feeling, and doing differently?</span>
+                    </label>
+                    <textarea id="idealOutcome" name="idealOutcome"
+                        placeholder="Describe it in as much detail as possible…"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="greatestStrength">What do you consider your greatest personal strength right now?
+                        <span class="hint">What do you naturally do well, and how do you think it will help you in
+                            university?</span>
+                    </label>
+                    <textarea id="greatestStrength" name="greatestStrength"
+                        placeholder="Be generous with yourself here…"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="nextStep">What do you feel needs to happen first — even just a small step — to begin
+                        moving toward your ideal outcome?</label>
+                    <textarea id="nextStep" name="nextStep" placeholder="The smallest possible first step…"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="additionalInfo">Is there anything else you'd like me to know that would make our
+                        coaching relationship as meaningful as possible?
+                        <span class="hint">Learning style, communication preferences, life context, anything at
+                            all.</span>
+                    </label>
+                    <textarea id="additionalInfo" name="additionalInfo"
+                        placeholder="Open space — share whatever feels relevant…"></textarea>
+                </div>
+            </div>
+
+            <!-- Section 6: Consent & Agreement -->
+            <div class="form-section">
+                <h2 class="form-section-title">Section 6: Consent &amp; Agreement</h2>
+                <p class="form-section-sub">Please read the following carefully before submitting.</p>
+
+                <div class="consent-block">
+                    <strong>Coaching Agreement Summary</strong><br><br>
+                    This coaching programme is confidential. Information shared during sessions will not be disclosed to
+                    parents, schools, or third parties without the student's consent, except where required by law or
+                    where there is a safeguarding concern. Sessions are student-led: the coach does not direct, advise,
+                    or provide therapy — the student always retains ownership of their goals and decisions. By
+                    submitting this form, you agree to participate honestly and to communicate openly if your needs or
+                    circumstances change.
+                </div>
+
+                <div class="form-group">
+                    <label>Do you agree to the coaching agreement conditions above? <span
+                            class="required">*</span></label>
+                    <div class="radio-group">
+                        <div class="radio-option"><input type="radio" name="agreeTerms" id="agreeYes" value="yes"
+                                required><label for="agreeYes">Yes, I agree</label></div>
+                        <div class="radio-option"><input type="radio" name="agreeTerms" id="agreeNo" value="no"><label
+                                for="agreeNo">No — I have questions first (we'll follow up with you)</label></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Would you like to receive calendar invitations for each coaching session? <span
+                            class="required">*</span></label>
+                    <div class="radio-group">
+                        <div class="radio-option"><input type="radio" name="calendarInvites" id="calYes" value="yes"
+                                required><label for="calYes">Yes please</label></div>
+                        <div class="radio-option"><input type="radio" name="calendarInvites" id="calNo"
+                                value="no"><label for="calNo">No thanks</label></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Do I have your permission to keep session notes and, where appropriate, use AI-assisted tools
+                        to review and improve my coaching practice? <span class="required">*</span>
+                        <span class="hint">Notes remain confidential and are used solely to support your growth.</span>
+                    </label>
+                    <div class="radio-group">
+                        <div class="radio-option"><input type="radio" name="aiConsent" id="aiYes" value="yes"
+                                required><label for="aiYes">Yes, I consent</label></div>
+                        <div class="radio-option"><input type="radio" name="aiConsent" id="aiNo" value="no"><label
+                                for="aiNo">No, I do not consent</label></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="questions">Do you have any questions or comments before we begin?</label>
+                    <textarea id="questions" name="questions" placeholder="Ask anything…"></textarea>
+                </div>
+
+                <!-- Privacy notice & PDF opt-out -->
+                <div class="consent-block" style="margin-top: 2rem; border-left-color: var(--clr-secondary);">
+                    <strong>Privacy Notice &amp; Email-Direct Option</strong><br><br>
+                    This form is delivered via <a href="https://formspree.io/legal/privacy-policy" target="_blank"
+                        style="color: var(--clr-accent);">Formspree</a>, a secure third-party delivery service. Your
+                    responses are transmitted over HTTPS and forwarded to Jonathan's private inbox. Formspree
+                    temporarily stores a copy on their servers for up to 30 days.<br><br>
+                    <strong>Prefer not to use Formspree?</strong> Click <em>"Save as PDF &amp; Email Directly"</em>
+                    below. Your browser will automatically download a PDF of your completed form. An email draft to
+                    Jonathan will then open — simply attach the PDF to that email and send.
+                </div>
+
+                <div style="margin-bottom: 1.5rem;">
+                    <button type="button" id="pdfEmailBtn" onclick="generateAndEmail()"
+                        class="print-btn print-btn-outline no-print"
+                        style="border: 2px solid var(--clr-primary); cursor: pointer; font-family: var(--font-body);">
+                        📄 Save as PDF &amp; Email Directly
+                    </button>
+                    <p style="font-size: 0.8rem; color: var(--clr-text-muted); margin-top: 0.5rem;" class="no-print">
+                        ➊ PDF downloads automatically &nbsp;→&nbsp; ➋ Email draft opens pre-addressed &nbsp;→&nbsp; ➌
+                        Attach the PDF &amp; send
+                    </p>
+                </div>
+
+                <!-- Hidden Formspree fields -->
+                <input type="hidden" name="_replyto" value="jtragsh@gmail.com">
+                <input type="hidden" name="_subject" value="New Intake Form — College Transition Program">
+
+                <button type="submit" class="submit-btn no-print">Submit Intake Form →</button>
+            </div>
+
+        </form>
+    </div>
+
+    <script>
+        /* ── Formspree AJAX submission ── */
+        const form = document.getElementById('intakeForm');
+        const successScreen = document.getElementById('successScreen');
+
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const submitBtn = form.querySelector('.submit-btn');
+            submitBtn.textContent = 'Sending…';
+            submitBtn.disabled = true;
+
+            const data = new FormData(form);
+            try {
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    body: data,
+                    headers: { 'Accept': 'application/json' }
+                });
+                if (response.ok) {
+                    form.style.display = 'none';
+                    successScreen.style.display = 'block';
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                } else {
+                    submitBtn.textContent = 'Something went wrong — please try again';
+                    submitBtn.disabled = false;
+                }
+            } catch (err) {
+                submitBtn.textContent = 'Network error — please check your connection';
+                submitBtn.disabled = false;
+            }
+        });
+
+        /* ── jsPDF: generate PDF from form fields & open email ── */
+        function generateAndEmail() {
+            const btn = document.getElementById('pdfEmailBtn');
+            btn.textContent = 'Generating PDF…';
+            btn.disabled = true;
+
+            try {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+
+                const firstName = document.getElementById('firstName').value || 'Student';
+                const lastName = document.getElementById('lastName').value || '';
+                const fileName = `College_Transition_Intake_${firstName}_${lastName}.pdf`.replace(/\s+/g, '_');
+
+                const margin = 20;
+                const pageW = 210;
+                const maxW = pageW - margin * 2;
+                let y = margin;
+
+                function checkPage(needed) {
+                    if (y + needed > 280) { doc.addPage(); y = margin; }
+                }
+
+                function heading(text) {
+                    checkPage(14);
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(13);
+                    doc.setTextColor(26, 54, 93);   // navy
+                    doc.text(text, margin, y);
+                    y += 7;
+                    doc.setDrawColor(200, 164, 64); // gold
+                    doc.setLineWidth(0.5);
+                    doc.line(margin, y, pageW - margin, y);
+                    y += 6;
+                }
+
+                function field(label, value) {
+                    if (!value) return;
+                    checkPage(10);
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(9.5);
+                    doc.setTextColor(26, 54, 93);
+                    doc.text(label, margin, y);
+                    y += 5;
+                    doc.setFont('helvetica', 'normal');
+                    doc.setTextColor(60, 60, 60);
+                    const lines = doc.splitTextToSize(value, maxW);
+                    lines.forEach(line => {
+                        checkPage(5);
+                        doc.text(line, margin, y);
+                        y += 5;
+                    });
+                    y += 3;
+                }
+
+                const likertMap = { '5': 'Strongly Agree', '4': 'Agree', '3': 'Neutral', '2': 'Disagree', '1': 'Strongly Disagree' };
+                function radio(name) {
+                    const el = document.querySelector(`input[name="${name}"]:checked`);
+                    return el ? (likertMap[el.value] || el.value) : '— not answered';
+                }
+                function val(id) {
+                    const el = document.getElementById(id);
+                    return el ? el.value.trim() : '';
+                }
+
+                // ── Title block ──
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(18);
+                doc.setTextColor(26, 54, 93);
+                doc.text('The College Transition Program', pageW / 2, y, { align: 'center' });
+                y += 8;
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(11);
+                doc.setTextColor(120, 120, 120);
+                doc.text('Coaching Intake Questionnaire', pageW / 2, y, { align: 'center' });
+                y += 5;
+                doc.text(new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' }), pageW / 2, y, { align: 'center' });
+                y += 12;
+
+                // ── Section 1 ──
+                heading('Section 1: About the Student');
+                field('First Name', val('firstName'));
+                field('Last Name', val('lastName'));
+                field('Student Email', val('studentEmail'));
+                field('Student Phone / WhatsApp', val('studentPhone'));
+                field('Current School', val('currentSchool'));
+                field('Expected Graduation Year', val('graduationYear'));
+                field('Destination University / Programme', val('destUniversity'));
+                field('Expected Enrolment Date', val('enrollmentDate'));
+
+                // ── Section 2 ──
+                heading('Section 2: Parent / Guardian');
+                field('Parent First Name', val('parentFirstName'));
+                field('Parent Last Name', val('parentLastName'));
+                field('Parent Email', val('parentEmail'));
+                field('Parent Phone', val('parentPhone'));
+                const refEl = document.querySelector('input[name="referralSource"]:checked');
+                field('How they heard about us', refEl ? refEl.nextElementSibling.textContent.trim() : '');
+
+                // ── Section 3 ──
+                heading('Section 3: Readiness & Beliefs');
+                field('Now is a good time to prepare for university life', radio('l1'));
+                field('Prepared to dedicate time and energy', radio('l2'));
+                field('Believes coaching can help them thrive', radio('l3'));
+                field('Has sense of challenges ahead', radio('l4'));
+
+                // ── Section 4 ──
+                heading('Section 4: Experience & Expectations');
+                field('Past coaching / mentoring experience', val('pastCoaching'));
+                field('Most daunting aspects of starting university', val('anticipatedChallenges'));
+                field('What might help work through those challenges', val('overcomingObstacles'));
+
+                // ── Section 5 ──
+                heading('Section 5: Goals & Vision');
+                field('Focus Area', val('focusArea'));
+                field('Current situation', val('currentSituation'));
+                field('Ideal outcome', val('idealOutcome'));
+                field('Greatest strength', val('greatestStrength'));
+                field('First step toward ideal outcome', val('nextStep'));
+                field('Anything else to share', val('additionalInfo'));
+
+                // ── Section 6 ──
+                heading('Section 6: Consent & Agreement');
+                const agreeEl = document.querySelector('input[name="agreeTerms"]:checked');
+                field('Agrees to coaching conditions', agreeEl ? agreeEl.value : '— not answered');
+                field('Calendar invitations', radio('calendarInvites'));
+                field('AI session notes consent', radio('aiConsent'));
+                field('Questions or comments', val('questions'));
+
+                // ── Footer on each page ──
+                const pages = doc.getNumberOfPages();
+                for (let i = 1; i <= pages; i++) {
+                    doc.setPage(i);
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(8);
+                    doc.setTextColor(180, 180, 180);
+                    doc.text(`Jonathan Tragash Coaching | College Transition Program | Page ${i} of ${pages}`, pageW / 2, 290, { align: 'center' });
+                }
+
+                doc.save(fileName);
+
+                // Open pre-filled email draft after download completes
+                setTimeout(() => {
+                    const initials = (firstName.charAt(0) + lastName.charAt(0)).toUpperCase();
+                    const subject = encodeURIComponent('College Transition Intake Form — ' + initials);
+                    const body = encodeURIComponent(`Hi Jonathan,\n\nPlease find my completed intake form attached as a PDF (check your Downloads folder for the file named: ${fileName}).\n\nStudent: ${firstName} ${lastName}\n\nKind regards`);
+                    window.open(`mailto:jtragsh@gmail.com?subject=${subject}&body=${body}`, '_self');
+                }, 1500);
+
+            } catch (err) {
+                alert('Could not generate PDF: ' + err.message);
+            } finally {
+                btn.textContent = '📄 Save as PDF & Email Directly';
+                btn.disabled = false;
+            }
+        }
+    </script>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-brand">Jonathan Tragash<span>Coaching</span></div>
+            <div class="footer-copy">
+                &copy; 2026 Jonathan Tragash Coaching. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script src="assets/js/main.js"></script>
+
+</body>
+
+</html>
